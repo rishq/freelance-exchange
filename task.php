@@ -267,7 +267,7 @@ require __DIR__ . '/includes/header.php';
                                 <div class="field<?= isset($formErrors['price']) ? ' has-error' : '' ?>">
                                     <label class="label" for="price">Ваша цена, ₸ <span class="req" aria-hidden="true">*</span></label>
                                     <input class="input" type="number" id="price" name="price" min="1" max="10000000" step="100"
-                                           value="<?= e((string) ($oldInput['price'] ?? $task['budget'])) ?>" required
+                                           value="<?= e((string) ($oldInput['price'] ?? (int) round((float) $task['budget']))) ?>" required
                                            <?= isset($formErrors['price']) ? 'aria-invalid="true"' : '' ?>>
                                     <?php if (isset($formErrors['price'])): ?>
                                         <span class="error-text"><?= icon('alert') ?> <?= e($formErrors['price']) ?></span>
