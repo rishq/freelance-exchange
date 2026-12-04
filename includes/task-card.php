@@ -15,7 +15,7 @@ $responses = (int) ($task['responses_total'] ?? 0);
     <p><?= e(excerpt($task['description'], 128)) ?></p>
 
     <div class="task-card-meta">
-        <span class="task-card-price"><?= e(money($task['budget'])) ?></span>
+        <span class="task-card-price"><?= money($task['budget']) ?></span>
         <span class="meta-item"><?= icon('clock') ?> <?= e(deadline_short($task['deadline'])) ?></span>
         <span class="meta-item"><?= icon('users') ?>
             <?= $responses ?> <?= e(plural($responses, ['отклик', 'отклика', 'откликов'])) ?>

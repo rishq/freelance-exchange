@@ -67,7 +67,7 @@ require __DIR__ . '/includes/header.php';
         <dl class="task-meta-grid">
             <div class="task-meta-cell">
                 <dt>Бюджет</dt>
-                <dd><?= e(money($task['budget'])) ?></dd>
+                <dd><?= money($task['budget']) ?></dd>
             </div>
             <div class="task-meta-cell">
                 <dt>Срок</dt>
@@ -128,7 +128,7 @@ require __DIR__ . '/includes/header.php';
                             <p class="response-body"><?= e($response['message']) ?></p>
 
                             <div class="response-terms">
-                                <span>Предлагает: <b><?= e(money($response['price'])) ?></b></span>
+                                <span>Предлагает: <b><?= money($response['price']) ?></b></span>
                                 <span>Срок: <b><?= (int) $response['days'] ?> <?= e(plural((int) $response['days'], ['день', 'дня', 'дней'])) ?></b></span>
                                 <span>Отклик от <?= e(short_date($response['created_at'])) ?></span>
                             </div>
@@ -210,7 +210,7 @@ require __DIR__ . '/includes/header.php';
                     </div>
                     <dl class="def-list">
                         <div><dt>Всего откликов</dt><dd><?= $responseCount ?></dd></div>
-                        <div><dt>Бюджет</dt><dd><?= e(money($task['budget'])) ?></dd></div>
+                        <div><dt>Бюджет</dt><dd><?= money($task['budget']) ?></dd></div>
                         <div><dt>Срок</dt><dd><?= e(short_date($task['deadline'])) ?></dd></div>
                     </dl>
                 </div>
@@ -222,7 +222,7 @@ require __DIR__ . '/includes/header.php';
                         <p class="panel-title">Ваш отклик <span class="status <?= e($myStatus['class']) ?>"><?= e($myStatus['label']) ?></span></p>
                         <p class="response-body" style="margin-bottom: 12px;"><?= e($myResponse['message']) ?></p>
                         <dl class="def-list">
-                            <div><dt>Ваша цена</dt><dd><?= e(money($myResponse['price'])) ?></dd></div>
+                            <div><dt>Ваша цена</dt><dd><?= money($myResponse['price']) ?></dd></div>
                             <div><dt>Срок</dt><dd><?= (int) $myResponse['days'] ?> <?= e(plural((int) $myResponse['days'], ['день', 'дня', 'дней'])) ?></dd></div>
                             <div><dt>Отправлен</dt><dd><?= e(datetime_label($myResponse['created_at'])) ?></dd></div>
                         </dl>
@@ -265,14 +265,14 @@ require __DIR__ . '/includes/header.php';
 
                             <div class="field-row mt-2">
                                 <div class="field<?= isset($formErrors['price']) ? ' has-error' : '' ?>">
-                                    <label class="label" for="price">Ваша цена, ₽ <span class="req" aria-hidden="true">*</span></label>
+                                    <label class="label" for="price">Ваша цена, ₸ <span class="req" aria-hidden="true">*</span></label>
                                     <input class="input" type="number" id="price" name="price" min="1" max="10000000" step="100"
                                            value="<?= e((string) ($oldInput['price'] ?? $task['budget'])) ?>" required
                                            <?= isset($formErrors['price']) ? 'aria-invalid="true"' : '' ?>>
                                     <?php if (isset($formErrors['price'])): ?>
                                         <span class="error-text"><?= icon('alert') ?> <?= e($formErrors['price']) ?></span>
                                     <?php else: ?>
-                                        <span class="hint">Бюджет заказчика: <?= e(money($task['budget'])) ?></span>
+                                        <span class="hint">Бюджет заказчика: <?= money($task['budget']) ?></span>
                                     <?php endif; ?>
                                 </div>
 
@@ -308,7 +308,7 @@ require __DIR__ . '/includes/header.php';
                     </div>
                     <dl class="def-list">
                         <div><dt>Откликов на задание</dt><dd><?= $responseCount ?></dd></div>
-                        <div><dt>Бюджет</dt><dd><?= e(money($task['budget'])) ?></dd></div>
+                        <div><dt>Бюджет</dt><dd><?= money($task['budget']) ?></dd></div>
                         <div><dt>Срок</dt><dd><?= e(short_date($task['deadline'])) ?></dd></div>
                     </dl>
                 </div>
@@ -334,7 +334,7 @@ require __DIR__ . '/includes/header.php';
                 <div class="panel">
                     <p class="panel-title">Условия</p>
                     <dl class="def-list">
-                        <div><dt>Бюджет</dt><dd><?= e(money($task['budget'])) ?></dd></div>
+                        <div><dt>Бюджет</dt><dd><?= money($task['budget']) ?></dd></div>
                         <div><dt>Срок</dt><dd><?= e(short_date($task['deadline'])) ?></dd></div>
                         <div><dt>Откликов</dt><dd><?= $responseCount ?></dd></div>
                     </dl>

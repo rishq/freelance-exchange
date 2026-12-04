@@ -67,7 +67,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($budgetValue <= 0) {
             $errors['budget'] = 'Бюджет должен быть больше нуля.';
         } elseif ($budgetValue > 10000000) {
-            $errors['budget'] = 'Слишком большая сумма. Максимум — 10 000 000 ₽.';
+            $errors['budget'] = 'Слишком большая сумма. Максимум — 10 000 000 ₸.';
         }
     }
 
@@ -171,9 +171,9 @@ require __DIR__ . '/includes/header.php';
                 </div>
 
                 <div class="field<?= isset($errors['budget']) ? ' has-error' : '' ?>">
-                    <label class="label" for="budget">Бюджет, ₽ <span class="req" aria-hidden="true">*</span></label>
+                    <label class="label" for="budget">Бюджет, ₸ <span class="req" aria-hidden="true">*</span></label>
                     <input class="input" type="number" id="budget" name="budget" min="1" step="100" required
-                           value="<?= e($input['budget']) ?>" placeholder="45000"
+                           value="<?= e($input['budget']) ?>" placeholder="225000"
                            <?= isset($errors['budget']) ? 'aria-invalid="true"' : '' ?>>
                     <?php if (isset($errors['budget'])): ?>
                         <span class="error-text"><?= icon('alert') ?> <?= e($errors['budget']) ?></span>

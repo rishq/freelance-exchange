@@ -241,6 +241,23 @@ function platform_stats(): array
     ];
 }
 
+/** Исполнители с фото — для витрины на главной. */
+function freelancers(int $limit = 3): array
+{
+    $stmt = db($GLOBALS['config'])->prepare(
+        "SELECT u.id, u.name, u.headline, u.avatar,
+                (SELECT COUNT(*) FROM tasks t WHERE t.freelancer_id = u.id AND t.status = 'completed') AS completed,
+                (SELECT COUNT(*) FROM responses r WHERE r.freelancer_id = u.id) AS responses_total
+         FROM users u
+         WHERE u.role = 'freelancer' AND u.avatar IS NOT NULL
+         ORDER BY completed DESC, u.id
+         LIMIT " . max(1, $limit)
+    );
+    $stmt->execute();
+
+    return $stmt->fetchAll();
+}
+
 /** Количество открытых заданий по категориям. */
 function category_counts(): array
 {

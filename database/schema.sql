@@ -21,6 +21,7 @@ CREATE TABLE users (
     password_hash VARCHAR(255) NOT NULL,
     role          ENUM('customer', 'freelancer') NOT NULL,
     headline      VARCHAR(160) NULL,          -- специализация исполнителя
+    avatar        VARCHAR(190) NULL,          -- путь к фото в assets/img/people
     created_at    DATETIME NOT NULL,
     PRIMARY KEY (id),
     UNIQUE KEY uk_users_email (email),

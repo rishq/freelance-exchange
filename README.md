@@ -5,6 +5,7 @@
 переходит в статус «В работе», после сдачи — в «Завершено».
 
 **Стек:** PHP 8 · MySQL (InnoDB, utf8mb4) · HTML5 · CSS3 · JavaScript (без фреймворков).
+Валюта расчётов — тенге (₸).
 
 ![Главная страница](docs/screenshots/landing.png)
 
@@ -23,7 +24,7 @@
 
 **Основные экраны**
 
-- Главная — витрина: сводка биржи, категории, свежие задания, объяснение схемы работы.
+- Главная — витрина: сводка биржи, категории, карточки исполнителей с фото, свежие задания.
 - Каталог — фильтр по категории, поиск по тексту, сортировка (новые / бюджет / срок).
 - Страница задания — описание, ожидаемый результат, форма отклика или панель управления.
 - Кабинет — сводка и списки: задания заказчика или отклики исполнителя.
@@ -48,9 +49,9 @@
 |---|---|
 | ![Каталог](docs/screenshots/catalog.png) | ![Задание](docs/screenshots/task-owner.png) |
 
-| Кабинет заказчика | Кабинет исполнителя |
-|---|---|
-| ![Кабинет заказчика](docs/screenshots/dashboard-customer.png) | ![Кабинет исполнителя](docs/screenshots/dashboard-freelancer.png) |
+| Карточки исполнителей | Кабинет заказчика | Кабинет исполнителя |
+|---|---|---|
+| ![Исполнители](docs/screenshots/freelancers.png) | ![Кабинет заказчика](docs/screenshots/dashboard-customer.png) | ![Кабинет исполнителя](docs/screenshots/dashboard-freelancer.png) |
 
 Форма отклика и мобильная версия: `docs/screenshots/task-response.png`, `docs/screenshots/mobile.png`.
 
@@ -128,7 +129,9 @@ freelance-exchange/
 │   ├── helpers.php         # экранирование, CSRF, форматирование
 │   └── icons.php           # SVG-иконки
 ├── includes/               # шапка, подвал, карточка задания, страницы ошибок
-├── assets/css/app.css      # дизайн-система и стили
+├── assets/
+│   ├── css/app.css         # дизайн-система и стили
+│   └── img/people/         # фото исполнителей для карточек
 ├── assets/js/app.js        # меню, счётчики, подтверждения
 └── database/
     ├── schema.sql          # схема MySQL
@@ -149,9 +152,9 @@ users ──< tasks >── categories
 
 | Таблица | Поля (ключевые) |
 |---|---|
-| `users` | `name`, `email` (unique), `password_hash`, `role` (`customer`/`freelancer`), `headline` |
+| `users` | `name`, `email` (unique), `password_hash`, `role` (`customer`/`freelancer`), `headline`, `avatar` |
 | `categories` | `slug`, `name`, `description`, `sort_order` |
-| `tasks` | `customer_id`, `category_id`, `freelancer_id`, `title`, `description`, `expected_result`, `budget`, `deadline`, `status`, даты |
+| `tasks` | `customer_id`, `category_id`, `freelancer_id`, `title`, `description`, `expected_result`, `budget` (₸), `deadline`, `status`, даты |
 | `responses` | `task_id`, `freelancer_id`, `message`, `price`, `days`, `status` |
 
 Связи: задание принадлежит заказчику и категории; отклик — заданию и исполнителю.

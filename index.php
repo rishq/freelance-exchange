@@ -13,6 +13,7 @@ $stats = platform_stats();
 $categories = categories();
 $counts = category_counts();
 $latest = array_slice(find_tasks(['sort' => 'new']), 0, 6);
+$people = freelancers(3);
 
 require __DIR__ . '/includes/header.php';
 ?>
@@ -64,7 +65,7 @@ require __DIR__ . '/includes/header.php';
                     <span>исполнителей</span>
                 </div>
                 <div class="ledger-stat">
-                    <b><?= e(money(round($stats['avg_budget'], -3))) ?></b>
+                    <b><?= money(round($stats['avg_budget'], -3)) ?></b>
                     <span>средний бюджет</span>
                 </div>
             </div>
@@ -76,7 +77,7 @@ require __DIR__ . '/includes/header.php';
                             <span class="ledger-row-title"><?= e($task['title']) ?></span>
                             <span class="ledger-row-meta"><?= e($task['category_name']) ?> · <?= e(deadline_short($task['deadline'])) ?></span>
                         </span>
-                        <span class="ledger-row-price"><?= e(money($task['budget'])) ?></span>
+                        <span class="ledger-row-price"><?= money($task['budget']) ?></span>
                     </a>
                 <?php endforeach; ?>
             </div>
@@ -116,6 +117,44 @@ require __DIR__ . '/includes/header.php';
                 </a>
             <?php endforeach; ?>
         </div>
+    </div>
+</section>
+
+<section class="section section-rule">
+    <div class="container">
+        <div class="section-head">
+            <div>
+                <p class="eyebrow">Исполнители</p>
+                <h2>Кто уже на бирже</h2>
+            </div>
+            <p>У каждого — своя специализация, число откликов и завершённых работ. Так видно, кто на бирже давно, а кто только начал.</p>
+        </div>
+
+        <?php if ($people): ?>
+        <div class="grid grid--3 grid--people">
+            <?php foreach ($people as $person): ?>
+                <?php
+                $done = (int) $person['completed'];
+                $replies = (int) $person['responses_total'];
+                ?>
+                <article class="pro-card reveal">
+                    <div class="pro-photo">
+                        <img src="<?= e($person['avatar']) ?>"
+                             alt="<?= e($person['name']) ?>, <?= e($person['headline']) ?>"
+                             width="800" height="1200" loading="lazy">
+                    </div>
+                    <div class="pro-body">
+                        <h3><?= e($person['name']) ?></h3>
+                        <p class="pro-role"><?= e($person['headline']) ?></p>
+                        <div class="pro-meta">
+                            <span><?= $done ?> <?= e(plural($done, ['работа', 'работы', 'работ'])) ?></span>
+                            <span><?= $replies ?> <?= e(plural($replies, ['отклик', 'отклика', 'откликов'])) ?></span>
+                        </div>
+                    </div>
+                </article>
+            <?php endforeach; ?>
+        </div>
+        <?php endif; ?>
     </div>
 </section>
 

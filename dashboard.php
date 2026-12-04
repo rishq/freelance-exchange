@@ -66,7 +66,7 @@ require __DIR__ . '/includes/header.php';
 
             <p class="muted" style="font-size: .84rem; margin-top: -20px; margin-bottom: 32px;">
                 Получено откликов: <b><?= (int) $stats['responses_total'] ?></b> ·
-                Суммарный бюджет заданий: <b><?= e(money($stats['budget_total'])) ?></b>
+                Суммарный бюджет заданий: <b><?= money($stats['budget_total']) ?></b>
             </p>
         <?php else: ?>
             <div class="stat-grid">
@@ -124,7 +124,7 @@ require __DIR__ . '/includes/header.php';
                             <div class="row-meta">
                                 <span class="status <?= e($status['class']) ?>"><?= e($status['label']) ?></span>
                                 <span><?= e($task['category_name']) ?></span>
-                                <span><?= e(money($task['budget'])) ?></span>
+                                <span><?= money($task['budget']) ?></span>
                                 <span>срок <?= e(short_date($task['deadline'])) ?></span>
                                 <span><?= (int) $task['responses_total'] ?> <?= e(plural((int) $task['responses_total'], ['отклик', 'отклика', 'откликов'])) ?></span>
                             </div>
@@ -164,7 +164,7 @@ require __DIR__ . '/includes/header.php';
                                 <span class="status <?= e($status['class']) ?>"><?= e($status['label']) ?></span>
                                 <span><?= e($response['category_name']) ?></span>
                                 <span>заказчик: <?= e($response['customer_name']) ?></span>
-                                <span>ваша цена: <?= e(money($response['price'])) ?></span>
+                                <span>ваша цена: <?= money($response['price']) ?></span>
                                 <span>срок: <?= (int) $response['days'] ?> <?= e(plural((int) $response['days'], ['день', 'дня', 'дней'])) ?></span>
                                 <span>отправлен <?= e(short_date($response['created_at'])) ?></span>
                             </div>

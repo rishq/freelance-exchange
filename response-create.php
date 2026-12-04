@@ -58,7 +58,7 @@ if ($priceRaw === '' || !is_numeric($priceRaw)) {
     if ($price <= 0) {
         $errors['price'] = 'Цена должна быть больше нуля.';
     } elseif ($price > 10000000) {
-        $errors['price'] = 'Максимум — 10 000 000 ₽.';
+        $errors['price'] = 'Максимум — 10 000 000 ₸.';
     }
 }
 

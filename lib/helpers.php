@@ -17,13 +17,20 @@ function redirect(string $path): never
     exit;
 }
 
-/** Сумма в рублях: 45 000 ₽ */
+/**
+ * Сумма в тенге: 225 000 ₸.
+ *
+ * Возвращает готовую разметку: знак валюты выводится отдельным span,
+ * потому что в моноширинном шрифте глиф ₸ заметно занижен.
+ * Выводить без e() — сумма формируется из числа.
+ */
 function money(float|string|null $amount): string
 {
     $value = (float) $amount;
     $decimals = fmod($value, 1.0) > 0.001 ? 2 : 0;
+    $number = number_format($value, $decimals, ',', ' ');
 
-    return number_format($value, $decimals, ',', ' ') . ' ₽';
+    return '<span class="money">' . $number . '<span class="money-cur">₸</span></span>';
 }
 
 function short_date(?string $date): string
