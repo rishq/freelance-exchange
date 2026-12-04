@@ -23,6 +23,7 @@ $tasks = find_tasks([
 
 $counts = category_counts();
 $totalOpen = array_sum($counts);
+$headCount = $activeCategory ? ($counts[$activeCategory['slug']] ?? 0) : $totalOpen;
 
 $pageTitle = $activeCategory ? $activeCategory['name'] . ' — задания' : 'Открытые задания';
 $active = 'tasks';
@@ -40,7 +41,7 @@ require __DIR__ . '/includes/header.php';
 
         <div class="split" style="align-items: end;">
             <div>
-                <p class="eyebrow"><?= $totalOpen ?> <?= e(plural($totalOpen, ['открытое задание', 'открытых задания', 'открытых заданий'])) ?></p>
+                <p class="eyebrow"><?= $headCount ?> <?= e(plural($headCount, ['открытое задание', 'открытых задания', 'открытых заданий'])) ?></p>
                 <h1><?= $activeCategory ? e($activeCategory['name']) : 'Открытые задания' ?></h1>
             </div>
             <p class="lead" style="margin-bottom: 6px;">
