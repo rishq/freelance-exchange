@@ -1,0 +1,19 @@
+# Служебные файлы
+.DS_Store
+Thumbs.db
+*.log
+*.sqlite
+*.sqlite3
+
+# Редакторы
+.idea/
+.vscode/
+*.sublime-*
+
+# Зависимости
+node_modules/
+vendor/
+
+# Локальные настройки
+config.local.php
+.env
