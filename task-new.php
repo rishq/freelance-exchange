@@ -6,6 +6,13 @@
 require __DIR__ . '/bootstrap.php';
 
 $user = require_role('customer');
+$pdo = db($config);
+$draftId = (int) ($_GET['draft'] ?? 0);
+$revision = 0;
+$isPost = $_SERVER['REQUEST_METHOD'] === 'POST';
+if ($isPost) {
+    csrf_verify();
+}
 
 $errors = [];
 $input = [
@@ -17,8 +24,35 @@ $input = [
     'expected_result' => '',
 ];
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    csrf_verify();
+if ($draftId) {
+    $stmt = $pdo->prepare('SELECT title, fields, revision FROM task_drafts WHERE id = ? AND customer_id = ?');
+    $stmt->execute([$draftId, $user['id']]);
+    $draft = $stmt->fetch();
+    if (!$draft) {
+        flash('error', 'Черновик недоступен или уже опубликован.');
+        redirect('dashboard.php#drafts');
+    }
+    $revision = (int) $draft['revision'];
+    $input = ['title' => $draft['title']] + json_decode($draft['fields'], true, 8, JSON_THROW_ON_ERROR) + $input;
+}
+
+if ($isPost) {
+    $action = $_POST['action'] ?? 'publish';
+    if (!in_array($action, ['save', 'delete', 'publish'], true)) {
+        http_response_code(400);
+        exit('Неизвестное действие.');
+    }
+    $versionKey = [$draftId, $user['id'], (int) ($_POST['revision'] ?? 0)];
+    if ($action === 'delete') {
+        $stmt = $pdo->prepare('DELETE FROM task_drafts WHERE id = ? AND customer_id = ? AND revision = ?');
+        $stmt->execute($versionKey);
+        if ($stmt->rowCount()) {
+            flash('success', 'Черновик удалён.');
+        } else {
+            flash('error', 'Черновик изменился. Проверьте последнюю версию.');
+        }
+        redirect('dashboard.php#drafts');
+    }
 
     foreach (array_keys($input) as $key) {
         $input[$key] = trim((string) ($_POST[$key] ?? ''));
@@ -31,7 +65,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $deadline = $input['deadline'];
     $categoryId = (int) $input['category_id'];
 
-    if (mb_strlen($title) < 8) {
+    $publish = $action === 'publish';
+    if ($publish && mb_strlen($title) < 8) {
         $errors['title'] = 'Сформулируйте название конкретнее — минимум 8 символов.';
     } elseif (mb_strlen($title) > 160) {
         $errors['title'] = 'Название — до 160 символов.';
@@ -39,47 +74,79 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $categoryExists = false;
     foreach (categories() as $category) {
-        if ((int) $category['id'] === $categoryId) {
+        if ((string) $category['id'] === $input['category_id']) {
             $categoryExists = true;
             break;
         }
     }
-    if (!$categoryExists) {
+    if (!$categoryExists && ($publish || $input['category_id'] !== '')) {
         $errors['category_id'] = 'Выберите категорию из списка.';
     }
 
-    if ($description === '' || mb_strlen($description) < 40) {
+    if ($publish && mb_strlen($description) < 40) {
         $errors['description'] = 'Опишите работу подробнее — минимум 40 символов.';
     } elseif (mb_strlen($description) > 5000) {
         $errors['description'] = 'Описание — до 5000 символов.';
     }
 
-    if (mb_strlen($expected) < 10) {
+    if ($publish && mb_strlen($expected) < 10) {
         $errors['expected_result'] = 'Опишите, что должно быть на выходе — минимум 10 символов.';
     } elseif (mb_strlen($expected) > 2000) {
         $errors['expected_result'] = 'Поле результата — до 2000 символов.';
     }
 
-    if ($budget === '' || !is_numeric($budget)) {
-        $errors['budget'] = 'Укажите бюджет числом, например 45000.';
-    } else {
-        $budgetValue = (float) $budget;
-        if ($budgetValue <= 0) {
+    if ($publish || $budget !== '') {
+        if (!is_numeric($budget) || strlen($budget) > 32) {
+            $errors['budget'] = 'Укажите бюджет числом, например 45000.';
+        } elseif (round((float) $budget, 2) <= 0) {
             $errors['budget'] = 'Бюджет должен быть больше нуля.';
-        } elseif ($budgetValue > 10000000) {
+        } elseif ((float) $budget > 10000000) {
             $errors['budget'] = 'Слишком большая сумма. Максимум — 10 000 000 ₸.';
         }
     }
 
-    if ($deadline === '' || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $deadline)) {
-        $errors['deadline'] = 'Укажите дату в формате ГГГГ-ММ-ДД.';
-    } elseif ($deadline < date('Y-m-d')) {
-        $errors['deadline'] = 'Срок не может быть в прошлом.';
+    if ($publish || $deadline !== '') {
+        if (!preg_match('/^(\d{4})-(\d{2})-(\d{2})$/D', $deadline, $parts)
+            || !checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1])) {
+            $errors['deadline'] = 'Укажите дату в формате ГГГГ-ММ-ДД.';
+        } elseif ($publish && $deadline < date('Y-m-d')) {
+            $errors['deadline'] = 'Срок не может быть в прошлом.';
+        }
     }
 
-    if (!$errors) {
+    if (!$publish && !$errors) {
+        $fields = json_encode(array_diff_key($input, ['title' => true]), JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+        if ($draftId) {
+            $stmt = $pdo->prepare('UPDATE task_drafts SET title = ?, fields = ?, revision = revision + 1,
+                updated_at = NOW() WHERE id = ? AND customer_id = ? AND revision = ?');
+            $stmt->execute([$title, $fields, ...$versionKey]);
+            if (!$stmt->rowCount()) {
+                $errors['draft'] = 'Черновик изменён в другой вкладке. Скопируйте свои правки и откройте последнюю версию из кабинета.';
+            }
+        } else {
+            $stmt = $pdo->prepare('INSERT INTO task_drafts (customer_id, title, fields) VALUES (?, ?, ?)');
+            $stmt->execute([$user['id'], $title, $fields]);
+            $draftId = (int) $pdo->lastInsertId();
+        }
+        if (!$errors) {
+            flash('success', 'Черновик сохранён. Продолжить можно из личного кабинета.');
+            redirect('task-new.php?draft=' . $draftId);
+        }
+    }
+
+    if ($publish && !$errors && $draftId) {
+        // Публикация и удаление той же версии черновика происходят вместе.
+        $pdo->beginTransaction();
+        $stmt = $pdo->prepare('DELETE FROM task_drafts WHERE id = ? AND customer_id = ? AND revision = ?');
+        $stmt->execute($versionKey);
+        if (!$stmt->rowCount()) {
+            $pdo->rollBack();
+            $errors['draft'] = 'Черновик изменился. Откройте последнюю версию из кабинета.';
+        }
+    }
+    if ($publish && !$errors) {
         $now = date('Y-m-d H:i:s');
-        $stmt = db($config)->prepare(
+        $stmt = $pdo->prepare(
             'INSERT INTO tasks (customer_id, category_id, title, description, expected_result, budget, deadline,
                                 status, created_at, updated_at)
              VALUES (?, ?, ?, ?, ?, ?, ?, "open", ?, ?)'
@@ -96,13 +163,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $now,
         ]);
 
-        $newId = (int) db($config)->lastInsertId();
+        $newId = (int) $pdo->lastInsertId();
+        if ($draftId) {
+            $pdo->commit();
+        }
         flash('success', 'Задание опубликовано. Оно уже в каталоге — ждите отклики.');
         redirect('task.php?id=' . $newId);
     }
 }
 
-$pageTitle = 'Новое задание';
+$pageTitle = $draftId ? 'Черновик задания' : 'Новое задание';
 $active = 'new';
 require __DIR__ . '/includes/header.php';
 ?>
@@ -114,24 +184,25 @@ require __DIR__ . '/includes/header.php';
             <?= icon('chevron-right') ?>
             <a href="dashboard.php">Кабинет</a>
             <?= icon('chevron-right') ?>
-            <span>Новое задание</span>
+            <span><?= e($pageTitle) ?></span>
         </nav>
-        <p class="eyebrow">Публикация</p>
-        <h1 style="max-width: 18ch;">Опишите задачу</h1>
+        <p class="eyebrow"><?= $draftId ? 'Черновик · виден только вам' : 'Публикация' ?></p>
+        <h1 style="max-width: 18ch;"><?= $draftId ? 'Продолжить задание' : 'Опишите задачу' ?></h1>
         <p class="lead">Чем точнее описание и результат, тем меньше уточняющих вопросов и больше откликов по делу.</p>
     </div>
 </section>
 
 <section class="section section--tight">
     <div class="container split">
-        <form class="form-card" action="task-new.php" method="post" novalidate>
+        <form class="form-card" action="task-new.php<?= $draftId ? '?draft=' . $draftId : '' ?>" method="post" novalidate>
             <?= csrf_field() ?>
+            <input type="hidden" name="revision" value="<?= $isPost ? (int) ($_POST['revision'] ?? 0) : $revision ?>">
 
             <?php if ($errors): ?>
                 <div class="alert alert--error" role="alert">
                     <?= icon('alert') ?>
                     <div>
-                        <strong>Задание не опубликовано.</strong>
+                        <strong><?= $publish ? 'Задание не опубликовано.' : 'Черновик не сохранён.' ?></strong>
                         <ul>
                             <?php foreach ($errors as $error): ?>
                                 <li><?= e($error) ?></li>
@@ -217,9 +288,11 @@ require __DIR__ . '/includes/header.php';
                 </div>
             </div>
 
-            <div class="form-actions">
-                <button class="btn btn--primary" type="submit"><?= icon('plus') ?> Опубликовать задание</button>
-                <a class="btn btn--ghost" href="dashboard.php">Отмена</a>
+            <p class="hint mt-2">Можно сохранить незаполненное задание. Поля со звёздочкой нужны для публикации.</p>
+            <div class="form-actions draft-actions">
+                <button class="btn btn--primary" type="submit" name="action" value="publish"><?= icon('plus') ?> Опубликовать задание</button>
+                <button class="btn btn--outline" type="submit" name="action" value="save">Сохранить черновик</button>
+                <a class="btn btn--ghost" href="dashboard.php">В кабинет</a>
             </div>
         </form>
 

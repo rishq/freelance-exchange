@@ -24,7 +24,8 @@ $dbError = $dbError ?? null;
             <ol style="font-size: .92rem; color: var(--color-text-soft); margin-bottom: 0;">
                 <li>Запустить MySQL (XAMPP → MySQL → Start).</li>
                 <li>Проверить <code>host</code>, <code>port</code>, <code>user</code>, <code>pass</code> в <code>config.php</code>.</li>
-                <li>Выполнить в консоли: <code>php database/install.php</code> — создаст базу и демо-данные.</li>
+                <li>Для существующей базы выполнить <code>php database/migrate.php</code> с правом создания таблиц.</li>
+                <li>Только для пустой базы использовать <code>php database/install.php</code>. Установщик удаляет прежние данные.</li>
             </ol>
         </div>
 

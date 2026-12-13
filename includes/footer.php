@@ -24,7 +24,9 @@
                 <div class="footer-links">
                     <a href="tasks.php">Открытые задания</a>
                     <a href="index.php#how">Как это работает</a>
-                    <a href="register.php">Стать исполнителем</a>
+                    <?php if (!current_user()): ?>
+                        <a href="register.php">Стать исполнителем</a>
+                    <?php endif; ?>
                 </div>
             </div>
 
@@ -32,7 +34,9 @@
                 <h4>Кабинет</h4>
                 <div class="footer-links">
                     <?php if (current_user()): ?>
-                        <a href="dashboard.php">Мои записи</a>
+                        <a href="dashboard.php">Мой кабинет</a>
+                        <a href="profile.php">Мой профиль</a>
+                        <a href="favorites.php">Избранное</a>
                         <?php if (current_user()['role'] === 'customer'): ?>
                             <a href="task-new.php">Новое задание</a>
                         <?php endif; ?>

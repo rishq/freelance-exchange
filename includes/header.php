@@ -37,7 +37,12 @@ $flashMessages = flash_pull();
 
         <nav class="nav" id="primary-nav" aria-label="Основная навигация">
             <a href="tasks.php"<?= $active === 'tasks' ? ' aria-current="page"' : '' ?>>Задания</a>
-            <a href="index.php#how"<?= $active === 'how' ? ' aria-current="page"' : '' ?>>Как это работает</a>
+            <?php if ($headerUser): ?>
+                <a href="favorites.php"<?= $active === 'favorites' ? ' aria-current="page"' : '' ?>>Избранное</a>
+                <a class="nav-auth" href="profile.php"<?= $active === 'profile' ? ' aria-current="page"' : '' ?>>Мой профиль</a>
+            <?php else: ?>
+                <a href="index.php#how">Как это работает</a>
+            <?php endif; ?>
             <?php if ($headerUser && $headerUser['role'] === 'customer'): ?>
                 <a href="task-new.php"<?= $active === 'new' ? ' aria-current="page"' : '' ?>>Опубликовать задание</a>
             <?php endif; ?>
@@ -51,8 +56,8 @@ $flashMessages = flash_pull();
 
         <div class="header-actions">
             <?php if ($headerUser): ?>
-                <a class="user-chip" href="dashboard.php">
-                    <span class="avatar" aria-hidden="true"><?= e(initials($headerUser['name'])) ?></span>
+                <a class="user-chip" href="profile.php" aria-label="Мой профиль" title="Мой профиль">
+                    <?= avatar($headerUser['name'], $headerUser['avatar']) ?>
                     <span>
                         <span class="user-chip-name"><?= e($headerUser['name']) ?></span>
                         <span class="user-chip-role"><?= e(role_label($headerUser['role'])) ?></span>

@@ -17,3 +17,4 @@ vendor/
 # Локальные настройки
 config.local.php
 .env
+/assets/img/avatars/

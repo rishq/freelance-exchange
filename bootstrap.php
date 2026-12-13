@@ -26,7 +26,11 @@ require_once __DIR__ . '/lib/auth.php';
 require_once __DIR__ . '/lib/data.php';
 
 try {
-    db($config);
+    $pdo = db($config);
+    if (empty($_SESSION['features_ready'])) {
+        ensure_feature_tables($pdo);
+        $_SESSION['features_ready'] = true;
+    }
 } catch (PDOException $e) {
     http_response_code(500);
     $dbError = $config['app']['debug'] ? $e->getMessage() : null;

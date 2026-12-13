@@ -60,12 +60,13 @@ function find_tasks(array $filters = []): array
 {
     $sql = "SELECT t.*, c.name AS category_name, c.slug AS category_slug,
                    u.name AS customer_name,
+                   EXISTS(SELECT 1 FROM favorites f WHERE f.user_id = ? AND f.task_id = t.id) AS is_favorite,
                    (SELECT COUNT(*) FROM responses r WHERE r.task_id = t.id) AS responses_total
             FROM tasks t
             JOIN categories c ON c.id = t.category_id
             JOIN users u ON u.id = t.customer_id
             WHERE t.status = 'open'";
-    $params = [];
+    $params = [current_user()['id'] ?? null];
 
     if (!empty($filters['category'])) {
         $sql .= ' AND c.slug = ?';
@@ -97,8 +98,9 @@ function find_task(int $id): ?array
 {
     $stmt = db($GLOBALS['config'])->prepare(
         "SELECT t.*, c.name AS category_name, c.slug AS category_slug,
+                EXISTS(SELECT 1 FROM favorites fav WHERE fav.user_id = ? AND fav.task_id = t.id) AS is_favorite,
                 u.name AS customer_name, u.email AS customer_email, u.created_at AS customer_since,
-                f.name AS freelancer_name,
+                u.avatar AS customer_avatar, f.name AS freelancer_name, f.avatar AS freelancer_avatar,
                 (SELECT COUNT(*) FROM responses r WHERE r.task_id = t.id) AS responses_total
          FROM tasks t
          JOIN categories c ON c.id = t.category_id
@@ -106,7 +108,7 @@ function find_task(int $id): ?array
          LEFT JOIN users f ON f.id = t.freelancer_id
          WHERE t.id = ? LIMIT 1"
     );
-    $stmt->execute([$id]);
+    $stmt->execute([current_user()['id'] ?? null, $id]);
     $task = $stmt->fetch();
 
     return $task ?: null;
@@ -115,7 +117,7 @@ function find_task(int $id): ?array
 function task_responses(int $taskId): array
 {
     $stmt = db($GLOBALS['config'])->prepare(
-        "SELECT r.*, u.name AS freelancer_name, u.headline AS freelancer_headline
+        "SELECT r.*, u.name AS freelancer_name, u.headline AS freelancer_headline, u.avatar AS freelancer_avatar
          FROM responses r
          JOIN users u ON u.id = r.freelancer_id
          WHERE r.task_id = ?

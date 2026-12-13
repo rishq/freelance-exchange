@@ -21,7 +21,7 @@ function current_user(): ?array
     }
 
     $stmt = db($GLOBALS['config'])->prepare(
-        'SELECT id, name, email, role, headline, created_at FROM users WHERE id = ? LIMIT 1'
+        'SELECT id, name, email, role, headline, avatar, created_at FROM users WHERE id = ? LIMIT 1'
     );
     $stmt->execute([$id]);
     $found = $stmt->fetch();
@@ -81,6 +81,14 @@ function role_label(?string $role): string
         'freelancer' => 'Исполнитель',
         default => '—',
     };
+}
+
+function avatar(string $name, ?string $photo): string
+{
+    if ($photo) {
+        return '<img class="avatar" src="' . e($photo) . '" alt="">';
+    }
+    return '<span class="avatar" aria-hidden="true">' . e(initials($name)) . '</span>';
 }
 
 /** Инициалы для аватара. */

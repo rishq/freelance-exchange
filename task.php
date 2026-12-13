@@ -60,6 +60,7 @@ require __DIR__ . '/includes/header.php';
             <span class="tag tag--accent"><?= e($task['category_name']) ?></span>
             <span class="status <?= e($status['class']) ?>"><?= e($status['label']) ?></span>
             <span class="mono muted">опубликовано <?= e(short_date($task['created_at'])) ?></span>
+            <?php include __DIR__ . '/includes/favorite.php'; ?>
         </div>
 
         <h1 class="task-title"><?= e($task['title']) ?></h1>
@@ -116,7 +117,7 @@ require __DIR__ . '/includes/header.php';
                         <article class="response<?= $response['status'] === 'accepted' ? ' is-accepted' : '' ?>">
                             <div class="response-head">
                                 <div class="response-person">
-                                    <span class="avatar" aria-hidden="true"><?= e(initials($response['freelancer_name'])) ?></span>
+                                    <?= avatar($response['freelancer_name'], $response['freelancer_avatar']) ?>
                                     <span>
                                         <span class="person-name"><?= e($response['freelancer_name']) ?></span>
                                         <span class="person-role"><?= e($response['freelancer_headline'] ?: 'Исполнитель') ?></span>
@@ -177,7 +178,7 @@ require __DIR__ . '/includes/header.php';
                         <?php endif; ?>
                     <?php elseif ($task['status'] === 'in_progress'): ?>
                         <div class="person">
-                            <span class="avatar" aria-hidden="true"><?= e(initials($task['freelancer_name'] ?? '—')) ?></span>
+                                <?= avatar($task['freelancer_name'] ?? '—', $task['freelancer_avatar']) ?>
                             <span>
                                 <span class="person-name"><?= e($task['freelancer_name']) ?></span>
                                 <span class="person-role">Исполнитель · в работе с <?= e(short_date($task['started_at'])) ?></span>
@@ -202,7 +203,7 @@ require __DIR__ . '/includes/header.php';
                 <div class="panel">
                     <p class="panel-title">Заказчик</p>
                     <div class="person">
-                        <span class="avatar" aria-hidden="true"><?= e(initials($task['customer_name'])) ?></span>
+                        <?= avatar($task['customer_name'], $task['customer_avatar']) ?>
                         <span>
                             <span class="person-name"><?= e($task['customer_name']) ?></span>
                             <span class="person-role">на бирже с <?= e(short_date($task['customer_since'])) ?></span>
@@ -300,7 +301,7 @@ require __DIR__ . '/includes/header.php';
                 <div class="panel">
                     <p class="panel-title">Заказчик</p>
                     <div class="person">
-                        <span class="avatar" aria-hidden="true"><?= e(initials($task['customer_name'])) ?></span>
+                        <?= avatar($task['customer_name'], $task['customer_avatar']) ?>
                         <span>
                             <span class="person-name"><?= e($task['customer_name']) ?></span>
                             <span class="person-role">на бирже с <?= e(short_date($task['customer_since'])) ?></span>

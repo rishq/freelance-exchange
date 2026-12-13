@@ -8,6 +8,7 @@ declare(strict_types=1);
 function icon(string $name, string $class = ''): string
 {
     $paths = [
+        'heart' => '<path d="M20.5 5.5a5.5 5.5 0 0 0-7.8 0l-.7.8-.7-.8a5.5 5.5 0 0 0-7.8 7.8L12 21l8.5-7.7a5.5 5.5 0 0 0 0-7.8Z"/>',
         'search' => '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
         'arrow-right' => '<path d="M4 12h15"/><path d="m13 6 6 6-6 6"/>',
         'chevron-right' => '<path d="m9 18 6-6-6-6"/>',

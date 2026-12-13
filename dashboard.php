@@ -14,6 +14,10 @@ $active = 'dashboard';
 if ($isCustomer) {
     $stats = customer_stats((int) $user['id']);
     $myTasks = customer_tasks((int) $user['id']);
+    $stmt = db($config)->prepare('SELECT id, title, revision, updated_at FROM task_drafts
+        WHERE customer_id = ? ORDER BY updated_at DESC, id DESC');
+    $stmt->execute([$user['id']]);
+    $drafts = $stmt->fetchAll();
 } else {
     $stats = freelancer_stats((int) $user['id']);
     $myResponses = freelancer_responses((int) $user['id']);
@@ -28,15 +32,22 @@ require __DIR__ . '/includes/header.php';
         <p class="eyebrow"><?= e(role_label($user['role'])) ?> · кабинет</p>
 
         <div class="dash-title-row">
-            <div>
-                <h1 style="margin-bottom: 6px;"><?= e($user['name']) ?></h1>
-                <p class="muted" style="margin: 0; font-size: .9rem;">
-                    <?= e($user['headline'] ?: ($isCustomer ? 'Публикуйте задания и выбирайте исполнителей' : 'Ищите задания и отправляйте отклики')) ?>
-                </p>
+            <div class="dash-person">
+                <?= avatar($user['name'], $user['avatar']) ?>
+                <div>
+                    <h1 style="margin-bottom: 6px;"><?= e($user['name']) ?></h1>
+                    <p class="muted" style="margin: 0; font-size: .9rem;">
+                        <?= e($user['headline'] ?: ($isCustomer ? 'Публикуйте задания и выбирайте исполнителей' : 'Ищите задания и отправляйте отклики')) ?>
+                    </p>
+                </div>
             </div>
 
             <div class="flex gap-1 flex-wrap">
+                <a class="btn btn--outline" href="profile.php"><?= icon('edit') ?> Изменить профиль</a>
                 <?php if ($isCustomer): ?>
+                    <?php if ($drafts): ?>
+                        <a class="btn btn--outline" href="#drafts">Черновики · <?= count($drafts) ?></a>
+                    <?php endif; ?>
                     <a class="btn btn--primary" href="task-new.php"><?= icon('plus') ?> Новое задание</a>
                 <?php else: ?>
                     <a class="btn btn--dark" href="tasks.php"><?= icon('search') ?> Найти задание</a>
@@ -99,6 +110,33 @@ require __DIR__ . '/includes/header.php';
 <section class="section section--tight">
     <div class="container">
         <?php if ($isCustomer): ?>
+            <?php if ($drafts): ?>
+                <section id="drafts" class="drafts">
+                    <div class="section-head">
+                        <div>
+                            <p class="eyebrow">Видны только вам</p>
+                            <h2>Черновики</h2>
+                        </div>
+                    </div>
+                    <?php foreach ($drafts as $draft): ?>
+                        <?php $url = 'task-new.php?draft=' . (int) $draft['id']; ?>
+                        <article class="row-card">
+                            <div>
+                                <h3><a href="<?= $url ?>"><?= e($draft['title'] !== '' ? $draft['title'] : 'Без названия') ?></a></h3>
+                                <div class="row-meta">Сохранено <?= e(datetime_label($draft['updated_at'])) ?></div>
+                            </div>
+                            <div class="row-actions">
+                                <a class="btn btn--outline btn--sm" href="<?= $url ?>"><?= icon('edit') ?> Продолжить</a>
+                                <form action="<?= $url ?>" method="post" data-confirm="Удалить черновик? Восстановить его не получится.">
+                                    <?= csrf_field() ?>
+                                    <input type="hidden" name="revision" value="<?= (int) $draft['revision'] ?>">
+                                    <button class="btn btn--ghost btn--sm" type="submit" name="action" value="delete">Удалить</button>
+                                </form>
+                            </div>
+                        </article>
+                    <?php endforeach; ?>
+                </section>
+            <?php endif; ?>
             <div class="section-head" style="margin-bottom: 20px;">
                 <div>
                     <p class="eyebrow">Мои задания</p>

@@ -30,3 +30,15 @@ function db(array $config): PDO
 
     return $pdo;
 }
+
+/** Проверяем старую установку один раз за сессию. На обновлённой базе права CREATE не нужны. */
+function ensure_feature_tables(PDO $pdo): void
+{
+    $count = $pdo->query(
+        "SELECT COUNT(*) FROM information_schema.tables
+         WHERE table_schema = DATABASE() AND table_name IN ('favorites', 'task_drafts')"
+    )->fetchColumn();
+    if ((int) $count < 2) {
+        $pdo->exec(file_get_contents(__DIR__ . '/../database/features.sql'));
+    }
+}

@@ -409,6 +409,30 @@ hr {
 }
 
 .avatar--lg { width: 46px; height: 46px; font-size: 14px; }
+img.avatar { object-fit: cover; }
+.user-chip-name { display: block; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.profile-wrap { max-width: 680px; overflow-wrap: anywhere; }
+.profile-photo, .dash-person { display: flex; gap: 18px; align-items: center; min-width: 0; }
+.profile-photo .field, .dash-person > div { min-width: 0; overflow-wrap: anywhere; }
+.profile-photo .avatar { width: 86px; height: 86px; font-size: 1.5rem; }
+.photo-picker { position: relative; align-self: flex-start; overflow: hidden; }
+.photo-picker input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.photo-picker:focus-within { outline: 2px solid var(--rust-600); outline-offset: 3px; }
+[data-photo-name]:empty { display: none; }
+.dash-person .avatar { width: 64px; height: 64px; font-size: 1.25rem; }
+.dash-person h1 { font-size: clamp(1.65rem, 3.5vw, 2.8rem); }
+@media (max-width: 1100px) {
+    .user-chip > span:last-child { display: none; }
+    .user-chip { padding: 4px; }
+}
+@media (max-width: 540px) {
+    .profile-photo { flex-direction: column; align-items: flex-start; }
+    .profile-photo .field { width: 100%; }
+    .dash-person { gap: 12px; }
+    .dash-person .avatar { width: 46px; height: 46px; font-size: .9rem; }
+    .header-inner { gap: 8px; }
+    .header-actions { gap: 4px; }
+}
 
 .user-chip-name {
     font-size: 0.85rem;
@@ -973,6 +997,7 @@ hr {
 /* ------------------------------------------------------- 10. Карточка задания */
 
 .task-card {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: 14px;
@@ -1000,10 +1025,35 @@ hr {
 }
 
 .task-card h3 {
+    overflow-wrap: anywhere;
     font-size: 1.16rem;
     line-height: 1.28;
     margin: 0;
 }
+
+.task-card h3 a { text-decoration: none; }
+.task-card h3 a::after { content: ""; position: absolute; inset: 0; }
+.task-card .favorite-form { margin: -8px -8px -8px 0; }
+.favorite-form { position: relative; z-index: 1; }
+.favorite-button {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--color-text-muted);
+    cursor: pointer;
+    transition: background var(--dur), color var(--dur);
+}
+.favorite-button svg { width: 21px; height: 21px; }
+.favorite-button:hover, .favorite-button[aria-pressed=true] { color: var(--color-accent); }
+.favorite-button:hover { background: var(--paper-100); }
+.favorite-button[aria-pressed=true] svg { fill: currentColor; }
+.favorite-button:disabled { cursor: progress; opacity: .6; }
+.task-head-top .favorite-form { margin-left: auto; }
+.row-card h3, .pro-body, .person, .task-title { overflow-wrap: anywhere; }
 
 .task-card p {
     margin: 0;
@@ -1302,6 +1352,15 @@ hr {
 }
 
 .counter.is-over { color: var(--color-danger); }
+.drafts { scroll-margin-top: calc(var(--header-h) + 18px); margin-bottom: 42px; }
+.drafts .section-head { margin-bottom: 20px; }
+.drafts h2 { font-size: 1.9rem; }
+.drafts button { color: var(--color-danger); }
+.draft-actions .btn { flex: 1 1 auto; }
+.draft-actions .btn--ghost { flex-basis: 100%; }
+@media (max-width: 540px) {
+    .profile-wrap .form-actions .btn, .draft-actions .btn { width: 100%; white-space: normal; }
+}
 
 @media (max-width: 640px) {
     .form-grid, .field-row { grid-template-columns: minmax(0, 1fr); }

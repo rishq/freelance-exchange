@@ -47,6 +47,7 @@ if ($schema === false) {
 }
 
 $root->exec($schema);
+$root->exec(file_get_contents(__DIR__ . '/features.sql'));
 $pdo = db($config);
 
 /* --------------------------------------------------------------- категории */
